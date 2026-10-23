@@ -1,0 +1,19 @@
+# BitePulse — Food Delivery Product Analytics & Consumer Intelligence Platform
+# Core Dependencies (compatible with local environment Python 3.11.9)
+
+# Tabular Data Manipulation & Storage
+pandas>=2.1.0
+numpy>=1.26.4
+pyarrow>=23.0.1
+duckdb>=1.5.5
+
+# Relational Database & ORM
+SQLAlchemy>=2.0.52
+psycopg2-binary>=2.9.12
+
+# Environment & Settings
+python-dotenv>=1.2.2
+pydantic>=2.13.4
+
+# Testing & Quality Assurance
+pytest>=9.0.3
