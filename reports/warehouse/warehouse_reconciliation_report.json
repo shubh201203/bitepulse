@@ -1,0 +1,239 @@
+{
+  "timestamp": "2026-10-25 18:44:50",
+  "schema": "analytics",
+  "processed_dir": "C:\\Users\\shubh\\Downloads\\BitePulse\\data\\processed",
+  "table_reconciliation": {
+    "dim_users": {
+      "source_file": "users.csv",
+      "source_rows": 15000,
+      "warehouse_rows": 15000,
+      "distinct_keys": 15000,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    },
+    "dim_restaurants": {
+      "source_file": "restaurants.csv",
+      "source_rows": 350,
+      "warehouse_rows": 350,
+      "distinct_keys": 350,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    },
+    "dim_menu_items": {
+      "source_file": "menu_items.csv",
+      "source_rows": 5000,
+      "warehouse_rows": 5000,
+      "distinct_keys": 5000,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    },
+    "fct_sessions": {
+      "source_file": "sessions.csv",
+      "source_rows": 180000,
+      "warehouse_rows": 180000,
+      "distinct_keys": 180000,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    },
+    "fct_orders": {
+      "source_file": "orders.csv",
+      "source_rows": 50000,
+      "warehouse_rows": 50000,
+      "distinct_keys": 50000,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    },
+    "fct_order_items": {
+      "source_file": "order_items.csv",
+      "source_rows": 115952,
+      "warehouse_rows": 115952,
+      "distinct_keys": 115952,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    },
+    "fct_events": {
+      "source_file": "events.csv",
+      "source_rows": 1236485,
+      "warehouse_rows": 1236485,
+      "distinct_keys": 1236485,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    },
+    "fct_experiment_assignments": {
+      "source_file": "experiment_assignments.csv",
+      "source_rows": 10000,
+      "warehouse_rows": 10000,
+      "distinct_keys": 10000,
+      "null_keys": 0,
+      "missing_in_warehouse": 0,
+      "sample_missing": [],
+      "extra_in_warehouse": 0,
+      "sample_extra": [],
+      "conflicting_identifiers": 0,
+      "row_count_match": true,
+      "primary_key_unique": true,
+      "primary_key_non_null": true,
+      "identifiers_match": true
+    }
+  },
+  "referential_integrity": {
+    "menu_items -> restaurants": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "sessions -> users": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "orders -> sessions": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "orders -> users": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "orders -> restaurants": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "order_items -> orders": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "order_items -> menu_items": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "events -> sessions": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "events -> users": {
+      "orphaned_count": 0,
+      "valid": true
+    },
+    "experiment_assignments -> users": {
+      "orphaned_count": 0,
+      "valid": true
+    }
+  },
+  "financial_reconciliation": {
+    "total_placed_revenue": 33527479.0,
+    "total_delivered_revenue": 30522897.0,
+    "sum_order_items_subtotal": 33527479.0,
+    "source_metrics": {
+      "source_placed_subtotal": 33527479.0,
+      "source_delivered_subtotal": 30522897.0,
+      "source_delivery_fee_sum": 1303472.0,
+      "source_discount_amount_sum": 1455336.15,
+      "source_tip_amount_sum": 416940.0,
+      "source_total_amount_sum": 33792554.85,
+      "source_platform_commission_sum": 6077750.46,
+      "source_order_items_subtotal_sum": 33527479.0
+    },
+    "warehouse_metrics": {
+      "total_placed_revenue": 33527479.0,
+      "total_delivered_revenue": 30522897.0,
+      "total_delivery_fee": 1303472.0,
+      "total_discount_amount": 1455336.15,
+      "total_tip_amount": 416940.0,
+      "total_amount": 33792554.85,
+      "total_platform_commission": 6077750.46,
+      "sum_order_items_subtotal": 33527479.0
+    },
+    "order_total_formula_errors": 0,
+    "subtotal_rollup_errors": 0,
+    "placed_matches_order_items": true,
+    "source_subtotal_matches_warehouse": true,
+    "source_total_matches_warehouse": true,
+    "source_items_matches_warehouse": true,
+    "source_delivered_matches_warehouse": true,
+    "all_financial_invariants_pass": true
+  },
+  "timestamp_bounds": {
+    "dim_users": {
+      "timestamp_column": "signup_timestamp",
+      "min_timestamp": "2025-01-01 05:03:54",
+      "max_timestamp": "2025-12-31 17:50:00"
+    },
+    "fct_sessions": {
+      "timestamp_column": "session_start",
+      "min_timestamp": "2025-01-02 21:07:45",
+      "max_timestamp": "2025-12-31 23:59:46"
+    },
+    "fct_orders": {
+      "timestamp_column": "order_timestamp",
+      "min_timestamp": "2025-01-03 08:27:53",
+      "max_timestamp": "2025-12-31 23:57:12"
+    },
+    "fct_events": {
+      "timestamp_column": "event_timestamp",
+      "min_timestamp": "2025-01-02 21:07:45",
+      "max_timestamp": "2025-12-31 23:59:56"
+    },
+    "fct_experiment_assignments": {
+      "timestamp_column": "assigned_at",
+      "min_timestamp": "2025-01-02 21:54:50",
+      "max_timestamp": "2025-12-31 23:35:43"
+    }
+  },
+  "all_checks_passed": true,
+  "duration_seconds": 15.67
+}

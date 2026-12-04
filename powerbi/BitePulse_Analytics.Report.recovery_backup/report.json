@@ -1,0 +1,71 @@
+{
+  "config": "{\"version\":\"5.37\",\"themeCollection\":{\"baseTheme\":{\"name\":\"CY25SU11\",\"type\":2}},\"activeSectionIndex\":0,\"defaultDrillFilterOtherVisuals\":true,\"linguisticSchemaSyncVersion\":2,\"settings\":{\"useNewFilterPaneExperience\":true}}",
+  "layoutOptimization": 0,
+  "sections": [
+    {
+      "config": "{}",
+      "displayName": "Executive Overview",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "Section_01_ExecutiveOverview",
+      "visualContainers": [],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Sales & Profitability",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "Section_02_SalesProfitability",
+      "ordinal": 1,
+      "visualContainers": [],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Customer Intelligence & Lifecycle",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "Section_03_CustomerIntelligence",
+      "ordinal": 2,
+      "visualContainers": [],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Restaurant & Menu Performance",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "Section_04_RestaurantMenu",
+      "ordinal": 3,
+      "visualContainers": [],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Funnel & Delivery Operations",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "Section_05_FunnelOperations",
+      "ordinal": 4,
+      "visualContainers": [],
+      "width": 1280.00
+    },
+    {
+      "config": "{}",
+      "displayName": "Retention & Experimentation",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.00,
+      "name": "Section_06_RetentionExperimentation",
+      "ordinal": 5,
+      "visualContainers": [],
+      "width": 1280.00
+    }
+  ]
+}

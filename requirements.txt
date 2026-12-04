@@ -15,5 +15,8 @@ psycopg2-binary>=2.9.12
 python-dotenv>=1.2.2
 pydantic>=2.13.4
 
+# Statistical Analysis
+scipy>=1.11.0
+
 # Testing & Quality Assurance
 pytest>=9.0.3

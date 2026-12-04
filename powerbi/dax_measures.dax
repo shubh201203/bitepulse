@@ -1,0 +1,485 @@
+// ============================================================================
+// BitePulse — Comprehensive DAX Measure Catalog
+// Model: BitePulse Analytics Semantic Model
+// Currency Format: "₹"#,##0.00;("₹"#,##0.00);"-"
+// Percentage Format: 0.00%
+// Integer Format: #,##0
+// ============================================================================
+
+// ============================================================================
+// 1. EXECUTIVE PERFORMANCE & UNIT ECONOMICS
+// Display Folder: "_Executive KPIs"
+// ============================================================================
+
+[Placed Orders] = 
+COUNTROWS('fct_orders')
+/* Format: #,##0 | Description: Total count of all placed orders across all terminal statuses */
+
+[Delivered Orders] = 
+CALCULATE(
+    COUNTROWS('fct_orders'),
+    'fct_orders'[order_status] = "delivered"
+)
+/* Format: #,##0 | Description: Orders successfully fulfilled and delivered to customer */
+
+[User Cancelled Orders] = 
+CALCULATE(
+    COUNTROWS('fct_orders'),
+    'fct_orders'[order_status] = "cancelled_by_user"
+)
+/* Format: #,##0 | Description: Orders cancelled by customer prior to kitchen preparation */
+
+[Restaurant Cancelled Orders] = 
+CALCULATE(
+    COUNTROWS('fct_orders'),
+    'fct_orders'[order_status] = "cancelled_by_restaurant"
+)
+/* Format: #,##0 | Description: Orders rejected by merchant due to stock-out or peak load */
+
+[Refunded Orders] = 
+CALCULATE(
+    COUNTROWS('fct_orders'),
+    'fct_orders'[order_status] = "refunded"
+)
+/* Format: #,##0 | Description: Delivered orders resulting in post-delivery customer refund */
+
+[Fulfillment Rate %] = 
+DIVIDE([Delivered Orders], [Placed Orders], 0)
+/* Format: 0.00% | Description: Percentage of placed orders successfully delivered */
+
+[User Cancellation Rate %] = 
+DIVIDE([User Cancelled Orders], [Placed Orders], 0)
+/* Format: 0.00% | Description: Proportion of orders cancelled by user */
+
+[Restaurant Cancellation Rate %] = 
+DIVIDE([Restaurant Cancelled Orders], [Placed Orders], 0)
+/* Format: 0.00% | Description: Proportion of orders rejected by restaurant */
+
+[Refund Rate %] = 
+DIVIDE([Refunded Orders], [Placed Orders], 0)
+/* Format: 0.00% | Description: Proportion of orders refunded */
+
+[Overall Defect Rate %] = 
+DIVIDE([Placed Orders] - [Delivered Orders], [Placed Orders], 0)
+/* Format: 0.00% | Description: Aggregate failure rate (all cancellations and refunds) */
+
+[Placed Gross Subtotal] = 
+SUM('fct_orders'[subtotal_amount])
+/* Format: "₹"#,##0.00 | Description: Gross food subtotal of all inbound demand */
+
+[Delivered Revenue (GMV)] = 
+CALCULATE(
+    SUM('fct_orders'[subtotal_amount]),
+    'fct_orders'[order_status] = "delivered"
+)
+/* Format: "₹"#,##0.00 | Description: Realized merchandise turnover from delivered orders */
+
+[Customer Billed Total] = 
+SUM('fct_orders'[total_amount])
+/* Format: "₹"#,##0.00 | Description: Total cash collected from customers */
+
+[Delivery Fees] = 
+SUM('fct_orders'[delivery_fee])
+/* Format: "₹"#,##0.00 | Description: Cumulative delivery surcharges collected */
+
+[Discounts Deducted] = 
+SUM('fct_orders'[discount_amount])
+/* Format: "₹"#,##0.00 | Description: Promotional savings granted to customers */
+
+[Courier Tips] = 
+SUM('fct_orders'[tip_amount])
+/* Format: "₹"#,##0.00 | Description: Rider tips collected on behalf of delivery couriers */
+
+[Platform Commission] = 
+SUM('fct_orders'[platform_commission])
+/* Format: "₹"#,##0.00 | Description: Net commission revenue retained by BitePulse */
+
+[Effective Take Rate %] = 
+DIVIDE([Platform Commission], [Delivered Revenue (GMV)], 0)
+/* Format: 0.00% | Description: Net commission revenue as percentage of delivered GMV */
+
+[Average Order Value (AOV)] = 
+DIVIDE([Delivered Revenue (GMV)], [Delivered Orders], 0)
+/* Format: "₹"#,##0.00 | Description: Average food basket size per delivered order */
+
+[Avg Customer Spend per Order] = 
+DIVIDE([Customer Billed Total], [Placed Orders], 0)
+/* Format: "₹"#,##0.00 | Description: Average total cash collected per submitted transaction */
+
+
+// ============================================================================
+// 2. CUSTOMER INTELLIGENCE & LIFECYCLE
+// Display Folder: "_Customer Analytics"
+// ============================================================================
+
+[Registered Customers] = 
+DISTINCTCOUNT('dim_users'[user_id])
+/* Format: #,##0 | Description: Total registered customer user accounts */
+
+[Ordering Customers] = 
+CALCULATE(
+    DISTINCTCOUNT('fct_orders'[user_id]),
+    NOT(ISBLANK('fct_orders'[user_id]))
+)
+/* Format: #,##0 | Description: Distinct customers who have placed at least one order */
+
+[Customer Activation Rate %] = 
+DIVIDE([Ordering Customers], [Registered Customers], 0)
+/* Format: 0.00% | Description: Percentage of registered accounts that have placed an order */
+
+[Single-Order Customers] = 
+COUNTROWS(
+    FILTER(
+        VALUES('dim_users'[user_id]),
+        CALCULATE(COUNTROWS('fct_orders')) = 1
+    )
+)
+/* Format: #,##0 | Description: Customers with exactly one lifetime order in 2025 */
+
+[Repeat Customers] = 
+COUNTROWS(
+    FILTER(
+        VALUES('dim_users'[user_id]),
+        CALCULATE(COUNTROWS('fct_orders')) > 1
+    )
+)
+/* Format: #,##0 | Description: Customers with two or more lifetime orders in 2025 */
+
+[Repeat Customer Rate %] = 
+DIVIDE([Repeat Customers], [Ordering Customers], 0)
+/* Format: 0.00% | Description: Percentage of transacting customers who become repeat buyers */
+
+[Monthly Repeat Customers] = 
+VAR MaxPeriodDate = MAX('dim_date'[Date])
+VAR ActiveDeliveredUsers = 
+    CALCULATETABLE(
+        VALUES('fct_orders'[user_id]),
+        'fct_orders'[order_status] = "delivered"
+    )
+RETURN
+COUNTROWS(
+    FILTER(
+        ActiveDeliveredUsers,
+        CALCULATE(
+            COUNTROWS('fct_orders'),
+            FILTER(ALL('dim_date'), 'dim_date'[Date] <= MaxPeriodDate),
+            'fct_orders'[order_status] = "delivered"
+        ) >= 2
+    )
+)
+/* Format: #,##0 | Description: Distinct customers with a delivered order in the active period who have >= 2 cumulative delivered orders through period end */
+
+[Orders per Customer] = 
+DIVIDE([Placed Orders], [Ordering Customers], 0)
+/* Format: 0.00 | Description: Average placed order frequency per transacting user */
+
+[Delivered Revenue per Ordering Customer] = 
+DIVIDE([Delivered Revenue (GMV)], [Ordering Customers], 0)
+/* Format: "₹"#,##0.00 | Description: Average realized GMV generated per transacting user */
+
+
+// ============================================================================
+// 3. RESTAURANT & MENU INTELLIGENCE
+// Display Folder: "_Restaurant & Menu"
+// ============================================================================
+
+[Active Restaurants] = 
+CALCULATE(
+    DISTINCTCOUNT('dim_restaurants'[restaurant_id]),
+    'dim_restaurants'[is_active] = TRUE()
+)
+/* Format: #,##0 | Description: Active merchant partner kitchen locations */
+
+[Total Menu Items] = 
+CALCULATE(
+    DISTINCTCOUNT('dim_menu_items'[item_id]),
+    TREATAS(VALUES('dim_restaurants'[restaurant_id]), 'dim_menu_items'[restaurant_id])
+)
+/* Format: #,##0 | Description: Catalog dishes across onboarded restaurants (respects restaurant filter via TREATAS without ambiguous relationships) */
+
+[Units Ordered] = 
+SUM('fct_order_items'[quantity])
+/* Format: #,##0 | Description: Total individual dish portions ordered across all orders */
+
+[Units Delivered] = 
+CALCULATE(
+    SUM('fct_order_items'[quantity]),
+    'fct_orders'[order_status] = "delivered"
+)
+/* Format: #,##0 | Description: Dish portions in successfully fulfilled orders */
+
+[Delivered Item Revenue] = 
+CALCULATE(
+    SUM('fct_order_items'[item_subtotal]),
+    'fct_orders'[order_status] = "delivered"
+)
+/* Format: "₹"#,##0.00 | Description: Line-item revenue from delivered orders (anti-fan-out) */
+
+[Avg Units per Order Item] = 
+DIVIDE([Units Ordered], COUNTROWS('fct_order_items'), 0)
+/* Format: 0.00 | Description: Average portion units per distinct line item (benchmark: 1.38) */
+
+[Restaurant Commission Contribution %] = 
+DIVIDE(
+    [Platform Commission],
+    CALCULATE([Platform Commission], ALLSELECTED('dim_restaurants')),
+    0
+)
+/* Format: 0.00% | Description: Share of total platform commission generated by merchant */
+
+[Restaurant Rank by GMV] = 
+IF(
+    HASONEVALUE('dim_restaurants'[restaurant_name]),
+    RANKX(
+        ALLSELECTED('dim_restaurants'),
+        [Delivered Revenue (GMV)],
+        ,
+        DESC,
+        Dense
+    )
+)
+/* Format: #,##0 | Description: Dynamic rank of restaurant partner by delivered GMV */
+
+[Menu Item Category Rank] = 
+IF(
+    HASONEVALUE('dim_menu_items'[item_name]),
+    RANKX(
+        ALLEXCEPT('dim_menu_items', 'dim_menu_items'[item_category]),
+        [Delivered Item Revenue],
+        ,
+        DESC,
+        Dense
+    )
+)
+/* Format: #,##0 | Description: Menu item revenue ranking within its category */
+
+
+// ============================================================================
+// 4. FUNNEL & SESSION CONVERSION
+// Display Folder: "_Funnel & Engagement"
+// ============================================================================
+
+[Total Sessions] = 
+COUNTROWS('fct_sessions')
+/* Format: #,##0 | Description: Total browsing sessions logged */
+
+[Bounce Sessions] = 
+CALCULATE(
+    COUNTROWS('fct_sessions'),
+    'fct_sessions'[is_bounce] = TRUE()
+)
+/* Format: #,##0 | Description: Sessions with only 1 action and duration < 30 seconds */
+
+[Bounce Rate %] = 
+DIVIDE([Bounce Sessions], [Total Sessions], 0)
+/* Format: 0.00% | Description: Percentage of sessions that bounced */
+
+[Avg Session Duration (sec)] = 
+AVERAGE('fct_sessions'[duration_seconds])
+/* Format: #,##0.0 | Description: Average browsing session duration in seconds */
+
+[Funnel Stage 1 (App Open)] = 
+CALCULATE(
+    DISTINCTCOUNT('fct_events'[session_id]),
+    'fct_events'[event_type] = "app_open"
+)
+/* Format: #,##0 | Description: Sessions triggering an initial app open event */
+
+[Funnel Stage 2 (View Restaurant)] = 
+CALCULATE(
+    DISTINCTCOUNT('fct_events'[session_id]),
+    'fct_events'[event_type] = "view_restaurant"
+)
+/* Format: #,##0 | Description: Sessions viewing a merchant restaurant page */
+
+[Funnel Stage 3 (View Menu Item)] = 
+CALCULATE(
+    DISTINCTCOUNT('fct_events'[session_id]),
+    'fct_events'[event_type] = "view_menu_item"
+)
+/* Format: #,##0 | Description: Sessions viewing dish details */
+
+[Funnel Stage 4 (Add to Cart)] = 
+CALCULATE(
+    DISTINCTCOUNT('fct_events'[session_id]),
+    'fct_events'[event_type] = "add_to_cart"
+)
+/* Format: #,##0 | Description: Sessions adding one or more items to cart */
+
+[Funnel Stage 5 (Initiate Checkout)] = 
+CALCULATE(
+    DISTINCTCOUNT('fct_events'[session_id]),
+    'fct_events'[event_type] = "initiate_checkout"
+)
+/* Format: #,##0 | Description: Sessions proceeding to the checkout review screen */
+
+[Funnel Stage 6 (Order Confirmed)] = 
+CALCULATE(
+    DISTINCTCOUNT('fct_events'[session_id]),
+    'fct_events'[event_type] = "order_confirmed"
+)
+/* Format: #,##0 | Description: Sessions successfully confirming order placement */
+
+[Session Conversion Rate %] = 
+DIVIDE([Funnel Stage 6 (Order Confirmed)], [Total Sessions], 0)
+/* Format: 0.00% | Description: Overall session-to-order conversion rate */
+
+[Cart to Checkout Conversion %] = 
+DIVIDE([Funnel Stage 5 (Initiate Checkout)], [Funnel Stage 4 (Add to Cart)], 0)
+/* Format: 0.00% | Description: Sessions initiating checkout after adding to cart */
+
+[Checkout to Order Conversion %] = 
+DIVIDE([Funnel Stage 6 (Order Confirmed)], [Funnel Stage 5 (Initiate Checkout)], 0)
+/* Format: 0.00% | Description: Sessions completing order after reaching checkout */
+
+[Checkout Abandonment Rate %] = 
+DIVIDE(
+    [Funnel Stage 5 (Initiate Checkout)] - [Funnel Stage 6 (Order Confirmed)],
+    [Funnel Stage 5 (Initiate Checkout)],
+    0
+)
+/* Format: 0.00% | Description: Percentage of checkout sessions that abandon before confirmation */
+
+[GMV per Session] = 
+DIVIDE([Delivered Revenue (GMV)], [Total Sessions], 0)
+/* Format: "₹"#,##0.00 | Description: Realized merchandise turnover per browsing session */
+
+
+// ============================================================================
+// 5. DELIVERY OPERATIONS
+// Display Folder: "_Delivery Operations"
+// ============================================================================
+
+[Avg Delivery Time (mins)] = 
+CALCULATE(
+    AVERAGE('fct_orders'[delivery_time_minutes]),
+    'fct_orders'[order_status] = "delivered",
+    NOT(ISBLANK('fct_orders'[delivery_time_minutes]))
+)
+/* Format: 0.0 | Description: Average courier transit duration for delivered orders */
+
+[Median Delivery Time (mins)] = 
+CALCULATE(
+    MEDIAN('fct_orders'[delivery_time_minutes]),
+    'fct_orders'[order_status] = "delivered",
+    NOT(ISBLANK('fct_orders'[delivery_time_minutes]))
+)
+/* Format: 0.0 | Description: Median courier transit duration for delivered orders */
+
+[SLA Delivery Under 45m %] = 
+VAR EligibleDelivered = 
+    CALCULATE(
+        COUNTROWS('fct_orders'),
+        'fct_orders'[order_status] = "delivered",
+        NOT(ISBLANK('fct_orders'[delivery_time_minutes]))
+    )
+VAR Under45Count = 
+    CALCULATE(
+        COUNTROWS('fct_orders'),
+        'fct_orders'[order_status] = "delivered",
+        'fct_orders'[delivery_time_minutes] <= 45,
+        NOT(ISBLANK('fct_orders'[delivery_time_minutes]))
+    )
+RETURN
+    DIVIDE(Under45Count, EligibleDelivered, 0)
+/* Format: 0.00% | Description: Percentage of delivered orders fulfilled within 45-minute SLA (58.34%) */
+
+[Extreme Delivery Delay Over 60m %] = 
+VAR EligibleDelivered = 
+    CALCULATE(
+        COUNTROWS('fct_orders'),
+        'fct_orders'[order_status] = "delivered",
+        NOT(ISBLANK('fct_orders'[delivery_time_minutes]))
+    )
+VAR Over60Count = 
+    CALCULATE(
+        COUNTROWS('fct_orders'),
+        'fct_orders'[order_status] = "delivered",
+        'fct_orders'[delivery_time_minutes] > 60,
+        NOT(ISBLANK('fct_orders'[delivery_time_minutes]))
+    )
+RETURN
+    DIVIDE(Over60Count, EligibleDelivered, 0)
+/* Format: 0.00% | Description: Percentage of deliveries experiencing severe delay (> 60m) */
+
+
+// ============================================================================
+// 6. EXPERIMENTATION (A/B TESTING)
+// Display Folder: "_Experimentation"
+// ============================================================================
+
+[Assigned Users] = 
+SUM('agg_experiment_results'[assigned_users])
+/* Format: #,##0 | Description: Distinct users allocated to an A/B test variant (pre-aggregated without double counting) */
+
+[Converted Experiment Users] = 
+SUM('agg_experiment_results'[converted_users])
+/* Format: #,##0 | Description: Distinct assigned users placing an order on or after assignment timestamp (post-exposure conversion) */
+
+[Experiment Conversion Rate %] = 
+DIVIDE([Converted Experiment Users], [Assigned Users], 0)
+/* Format: 0.00% | Description: Conversion rate of assigned users in active filter context */
+
+[Control Conversion Rate %] = 
+CALCULATE(
+    [Experiment Conversion Rate %],
+    'agg_experiment_results'[variant] = "control"
+)
+/* Format: 0.00% | Description: Baseline conversion rate of control variant */
+
+[Treatment Conversion Rate %] = 
+CALCULATE(
+    [Experiment Conversion Rate %],
+    'agg_experiment_results'[variant] = "treatment"
+)
+/* Format: 0.00% | Description: Observed conversion rate of treatment variant */
+
+[Absolute Conversion Difference %] = 
+[Treatment Conversion Rate %] - [Control Conversion Rate %]
+/* Format: +0.00%;-0.00%;0.00% | Description: Percentage point difference (Treatment - Control) */
+
+[Relative Uplift %] = 
+DIVIDE([Absolute Conversion Difference %], [Control Conversion Rate %], 0)
+/* Format: +0.00%;-0.00%;0.00% | Description: Relative percentage uplift over control baseline */
+
+
+// ============================================================================
+// 7. TIME INTELLIGENCE
+// Display Folder: "_Time Intelligence"
+// ============================================================================
+
+[Delivered GMV MTD] = 
+TOTALMTD([Delivered Revenue (GMV)], 'dim_date'[Date])
+/* Format: "₹"#,##0.00 | Description: Month-to-date cumulative delivered GMV */
+
+[Delivered GMV YTD] = 
+TOTALYTD([Delivered Revenue (GMV)], 'dim_date'[Date])
+/* Format: "₹"#,##0.00 | Description: Year-to-date cumulative delivered GMV */
+
+[Delivered GMV Prior Month] = 
+CALCULATE(
+    [Delivered Revenue (GMV)],
+    PREVIOUSMONTH('dim_date'[Date])
+)
+/* Format: "₹"#,##0.00 | Description: Delivered GMV in preceding calendar month */
+
+[Delivered GMV MoM Growth %] = 
+VAR CurrentGMV = [Delivered Revenue (GMV)]
+VAR PriorGMV = [Delivered GMV Prior Month]
+RETURN
+    DIVIDE(CurrentGMV - PriorGMV, PriorGMV, 0)
+/* Format: +0.00%;-0.00%;0.00% | Description: Month-over-month growth rate in delivered GMV */
+
+[Placed Orders Prior Month] = 
+CALCULATE(
+    [Placed Orders],
+    PREVIOUSMONTH('dim_date'[Date])
+)
+/* Format: #,##0 | Description: Placed order count in preceding calendar month */
+
+[Placed Orders MoM Growth %] = 
+VAR CurrentOrders = [Placed Orders]
+VAR PriorOrders = [Placed Orders Prior Month]
+RETURN
+    DIVIDE(CurrentOrders - PriorOrders, PriorOrders, 0)
+/* Format: +0.00%;-0.00%;0.00% | Description: Month-over-month growth rate in placed order volume */
