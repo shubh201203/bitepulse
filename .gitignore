@@ -70,6 +70,11 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/sample/
 
-# Power BI temporary files and cache
+# Power BI temporary files, local settings, cache, and recovery backups
 *.tmp
 *.pbit.backup
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+**/.pbi/editorSettings.json
+powerbi/*.bak/
+powerbi/*.recovery_backup/

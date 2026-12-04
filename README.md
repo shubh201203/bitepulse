@@ -1,5 +1,7 @@
 # BitePulse — Food Delivery Product Analytics & Consumer Intelligence Platform
 
+**Live Analytics Website:** [https://bitepulse-website.vercel.app/](https://bitepulse-website.vercel.app/) • **GitHub Repository:** [https://github.com/shubh201203/bitepulse](https://github.com/shubh201203/bitepulse)
+
 **BitePulse** is an end-to-end food delivery product analytics platform spanning deterministic data generation, automated ETL and data quality validation, relational warehousing in PostgreSQL, statistical SQL modeling, and a 6-page Power BI Desktop semantic model (`.pbip`).
 
 > [!NOTE]

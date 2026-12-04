@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowUp, BookOpen, GitBranch, Terminal, X } from 'lucide-react';
+import { ArrowUp, BookOpen, ExternalLink, GitBranch, Terminal, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BitePulseLogo } from './Navbar';
+
+const GITHUB_REPO_URL = 'https://github.com/shubh201203/bitepulse';
 
 export function ClosingFooter() {
   const [showDocsModal, setShowDocsModal] = useState(false);
@@ -41,21 +43,23 @@ export function ClosingFooter() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => setShowDocsModal(true)}
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold px-6 py-3.5 text-sm shadow-lg shadow-teal-500/20 transition-all"
             >
-              <BookOpen className="h-4 w-4" />
-              Project Documentation & CLI Guide
-            </button>
+              <GitBranch className="h-4 w-4" />
+              View GitHub Repository
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
             <button
               type="button"
               onClick={() => setShowDocsModal(true)}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-100 font-semibold px-6 py-3.5 text-sm transition-all"
             >
-              <GitBranch className="h-4 w-4 text-teal-400" />
-              Repository & Reproduction Info
+              <BookOpen className="h-4 w-4 text-teal-400" />
+              Project Documentation & CLI Guide
             </button>
           </div>
 
@@ -100,7 +104,7 @@ export function ClosingFooter() {
         )}
       </AnimatePresence>
 
-      {/* Documentation & Repository Modal (no fabricated GitHub remote URL) */}
+      {/* Documentation & Repository Modal */}
       <AnimatePresence>
         {showDocsModal && (
           <motion.div
@@ -136,10 +140,18 @@ export function ClosingFooter() {
               </div>
 
               <div className="space-y-3 text-xs sm:text-sm text-slate-300">
-                <p className="text-slate-400">
-                  No remote GitHub origin URL is configured in this workspace yet. All project artifacts reside locally
-                  under the repository root:
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/50 px-3.5 py-2.5">
+                  <span className="text-slate-300 text-xs">Source repository & full documentation tree:</span>
+                  <a
+                    href={GITHUB_REPO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-teal-300 hover:text-teal-200 underline underline-offset-4"
+                  >
+                    github.com/shubh201203/bitepulse
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs">
                   {[
                     ['README.md', 'GitHub Landing & Portfolio Guide'],
@@ -151,10 +163,16 @@ export function ClosingFooter() {
                     ['sql/schema/01_create_warehouse_schema.sql', 'DDL & 4 Serving Views'],
                     ['powerbi/BitePulse_Analytics.pbip', 'Power BI Project Entry'],
                   ].map(([file, desc]) => (
-                    <div key={file} className="rounded-lg border border-slate-800 bg-slate-900/60 p-2.5">
+                    <a
+                      key={file}
+                      href={`${GITHUB_REPO_URL}/blob/main/${file}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 hover:border-teal-500/40 transition-colors"
+                    >
                       <div className="text-teal-300 truncate">{file}</div>
                       <div className="text-slate-400 text-[11px] font-sans mt-0.5">{desc}</div>
-                    </div>
+                    </a>
                   ))}
                 </div>
               </div>
